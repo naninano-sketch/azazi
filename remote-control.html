@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATRIX REMOTE LINK - REMOTE DAMAGE BARRIER</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="matrix.js" defer></script>
+</head>
+<body>
+    <canvas id="canvas-matrix"></canvas>
+
+    <div class="terminal-container">
+        <!-- Main Top Bar -->
+        <header>
+            <div class="header-status-left">
+                <div class="alive-dot" style="background-color: var(--matrix-red); box-shadow: 0 0 10px var(--matrix-red);"></div>
+                <h1>MATRIX_REMOTE.v2 // TERMINAL_DEFENDER_KILL</h1>
+            </div>
+            <div class="header-stats-right">
+                <div>KILL SWITCH: <strong style="color:var(--matrix-red);">ENABLED</strong></div>
+                <div>AUTONOMY: <strong>LEVEL_4_SUDO</strong></div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="navbar-tabs">
+            <div class="nav-tab" onclick="location.href='dashboard.html'">[⚙] Dashboard</div>
+            <div class="nav-tab" onclick="location.href='camera.html'">[◉] Camera Eye</div>
+            <div class="nav-tab" onclick="location.href='audio.html'">[≋] Mic Sniffer</div>
+            <div class="nav-tab" onclick="location.href='notifications.html'">[✉] Intercepts</div>
+            <div class="nav-tab active" onclick="location.href='remote-control.html'">[⚡] Remote Kill</div>
+        </nav>
+
+        <!-- Dynamic Real-time Activation Banner -->
+        <div id="activationBanner" class="activation-alert-banner deactivated">
+            <span id="activationMessage">⚠️ القناة السحابية المباشرة معطلة // CLOUD CONNECTION OFFLINE: AWAITING ACTIVATION ON DEVICE APP</span>
+            <span id="activationBadge" class="activation-badge off">AWAITING</span>
+        </div>
+
+        <!-- Main Workspace Grid -->
+        <main>
+            <!-- Left Panel explanation -->
+            <section class="hud-panel">
+                <div class="hud-panel-title">
+                    <span>Tactical Directive</span>
+                </div>
+                <div class="hud-panel-content" style="gap:15px; font-size:11px; line-height:1.6;">
+                    <div>
+                        <strong style="color:var(--matrix-red);">[CRITICAL OPERATION ROOM]</strong><br><br>
+                        This portal emits encrypted instructions instantly to the destination smartphone. Accessibility and Administrator layers interpret commands in real-time.
+                    </div>
+                    <div style="border-top:1px dashed var(--matrix-green-dim); padding-top:12px;">
+                        <strong>SUDO ACTIONS AVAILABLE:</strong>
+                        <ul style="margin-left:14px; margin-top:6px; list-style:square;">
+                            <li>Simulated Accessibility Lock</li>
+                            <li>Loud Warning Siren</li>
+                            <li>Diagnostic Device Purge</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel action list -->
+            <section class="hud-panel" style="grid-column: span 2;">
+                <div class="hud-panel-title">
+                    <span>Node Action Manifest</span>
+                    <span style="color:var(--matrix-green);">SYSCALLS_NOMINAL</span>
+                </div>
+                <div class="hud-panel-content" style="gap:15px;">
+                    <div class="hud-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
+                        <div class="hud-panel" style="border-color:var(--matrix-green-border); padding:15px; gap:10px;">
+                            <strong style="font-size:12px;">[X_LOCK] ACCESSIBILITY LOCK</strong>
+                            <div style="font-size:10px; opacity:0.7;">Instonately requests the android device's accessibility overlay to lock down screen inputs.</div>
+                            <button class="hud-btn" style="margin-top:auto;" onclick="issueCommand('lock')">TRIGGER FORCE LOCK</button>
+                        </div>
+
+                        <div class="hud-panel" style="border-color:var(--matrix-green-border); padding:15px; gap:10px;">
+                            <strong style="font-size:12px;">[ALARM_TRIGGER] BEACON SIREN</strong>
+                            <div style="font-size:10px; opacity:0.7;">Flashes warning symbols on device screen and plays high intensity cyber sirens.</div>
+                            <button class="hud-btn" style="margin-top:auto;" onclick="issueCommand('alarm')">TRIGGER ALARM NOW</button>
+                        </div>
+                    </div>
+
+                    <div class="hud-panel" style="border-color:var(--matrix-red); padding:15px; gap:10px; background:rgba(255,51,51,0.02);">
+                        <strong style="font-size:12px; color:var(--matrix-red);">[SUDO_PURGE] TOTAL ENTERPRISE DATA WIPE</strong>
+                        <div style="font-size:11px; opacity:0.8;">Executes high tier panic routine: wipes cache directories, terminates connected nodes, and resets local variables to protect terminal secrets.</div>
+                        <button class="hud-btn hud-btn-red" onclick="issueCommand('wipe')">EXECUTE EMERGENCY DATA PURGE</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Matrix Remote Control Client // Secure Cryptographic Command Socket Active
+        </footer>
+    </div>
+
+    <script>
+        if (localStorage.getItem('matrix_authing') !== 'true') {
+            window.location.href = "index.html";
+        }
+
+        function issueCommand(command) {
+            fetch(`/api/control?cmd=${command}`)
+                .then(res => res.json())
+                .then(data => {
+                    alert(`ADMIN CALL RESPONSE: ${data.message}`);
+                });
+        }
+        function fetchStatus() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    const banner = document.getElementById('activationBanner');
+                    const text = document.getElementById('activationMessage');
+                    const badge = document.getElementById('activationBadge');
+                    if (banner && text && badge) {
+                        if (data.is_activated) {
+                            banner.className = "activation-alert-banner activated";
+                            text.innerHTML = "⚡ اتصال سحابي آمن: نـشـط // SECURE CLOUD ENCRYPTED LINK: SYSTEM UPLINK ACTIVATED";
+                            badge.className = "activation-badge on";
+                            badge.textContent = "CONNECTED";
+                        } else {
+                            banner.className = "activation-alert-banner deactivated";
+                            text.innerHTML = "⚠️ اتصال سحابي معطل - بانتظار التنشيط من الهاتف // CLOUD CONTROL RETRIEVAL OFFLINE: AWAITING ACTIVATION ON THE PHONE APP";
+                            badge.className = "activation-badge off";
+                            badge.textContent = "AWAITING";
+                        }
+                    }
+                })
+                .catch(err => console.error("Error status updater", err));
+        }
+
+        setInterval(fetchStatus, 3000);
+        fetchStatus();
+    </script>
+</body>
+</html>

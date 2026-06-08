@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATRIX REMOTE LINK - MIC SNIFFER</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="matrix.js" defer></script>
+    <style>
+        .audio-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 120px;
+            margin: 20px 0;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--matrix-green-dim);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .audio-bar {
+            width: 8px;
+            height: 10px;
+            background: var(--matrix-green);
+            border-radius: 2px;
+            animation: bounce 1.2s infinite alternate ease-in-out;
+        }
+        @keyframes bounce {
+            0% { height: 10px; }
+            100% { height: 90px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-matrix"></canvas>
+
+    <div class="terminal-container">
+        <!-- Main Top Bar -->
+        <header>
+            <div class="header-status-left">
+                <div class="alive-dot" style="background-color: var(--matrix-green);"></div>
+                <h1>MATRIX_REMOTE.v2 // COGNITIVE_AUDIO_REC</h1>
+            </div>
+            <div class="header-stats-right">
+                <div>MIC STATUS: <strong style="color:var(--matrix-green);" id="micStatus">SECURE_MONITOR_ACTIVE</strong></div>
+                <div>SAMPLING: <strong>44.1 KHZ FLAC</strong></div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="navbar-tabs">
+            <div class="nav-tab" onclick="location.href='dashboard.html'">[⚙] Dashboard</div>
+            <div class="nav-tab" onclick="location.href='camera.html'">[◉] Camera Eye</div>
+            <div class="nav-tab active" onclick="location.href='audio.html'">[≋] Mic Sniffer</div>
+            <div class="nav-tab" onclick="location.href='notifications.html'">[✉] Intercepts</div>
+            <div class="nav-tab" onclick="location.href='remote-control.html'">[⚡] Remote Kill</div>
+        </nav>
+
+        <!-- Dynamic Real-time Activation Banner -->
+        <div id="activationBanner" class="activation-alert-banner deactivated">
+            <span id="activationMessage">⚠️ القناة السحابية المباشرة معطلة // CLOUD CONNECTION OFFLINE: AWAITING ACTIVATION ON DEVICE APP</span>
+            <span id="activationBadge" class="activation-badge off">AWAITING</span>
+        </div>
+
+        <!-- Main Workspace -->
+        <main>
+            <!-- Left Console controls -->
+            <section class="hud-panel">
+                <div class="hud-panel-title">
+                    <span>Audio Recorder Sudo</span>
+                </div>
+                <div class="hud-panel-content" style="gap:15px;">
+                    <div>
+                        <label style="font-size:10px; text-transform:uppercase; opacity:0.6; display:block; margin-bottom:6px;">Record Interval Limit</label>
+                        <select class="cyber-input" id="audioLimit" style="width:100%; font-family:inherit;">
+                            <option value="15">Short Intercept Sequence (15 Sec)</option>
+                            <option value="60">Medium Intercept Sequence (1 Min)</option>
+                            <option value="300">Continuous Ambient Sequence (5 Min)</option>
+                        </select>
+                    </div>
+
+                    <button class="hud-btn" id="recordBtn" style="width:100%; height:42px;" onclick="triggerSilentRecord()">
+                        START SILENT MICROPHONE CAPTURE
+                    </button>
+
+                    <div style="margin-top:auto;" class="hud-stat-box">
+                        <div class="hud-stat-label">Total Logs Uploaded</div>
+                        <div class="hud-stat-value">12 Audio Clips</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audio waveform simulator and listings -->
+            <section class="hud-panel" style="grid-column: span 2;">
+                <div class="hud-panel-title">
+                    <span>Live Acoustic Spectrum</span>
+                    <span style="font-size: 10px; color:var(--matrix-green);" id="timerLabel">0.00s</span>
+                </div>
+                <div class="hud-panel-content">
+                    <div class="audio-wave">
+                        <!-- Simulated wave nodes -->
+                        <div class="audio-bar" style="animation-delay: 0.1s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.3s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.5s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.2s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.7s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.6s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.4s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.8s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.5s"></div>
+                        <div class="audio-bar" style="animation-delay: 0.2s"></div>
+                    </div>
+
+                    <div style="font-size:11px; margin-bottom:8px; border-bottom:1px solid var(--matrix-green-dim); padding-bottom:6px;">
+                        Acoustic Clip Cache Database:
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; border:1px dashed var(--matrix-green-dim); padding:10px; border-radius:4px;">
+                            <div>
+                                <strong>ambient_clip_20260608_012210.flac</strong>
+                                <div style="font-size:10px; opacity:0.6;">Duration: 15 seconds • Source: Interior Mic</div>
+                            </div>
+                            <button class="hud-btn" style="padding:6px 12px;" onclick="alert('Downloading high fidelity decrypted flac segment...')">DOWNLOAD</button>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; border:1px dashed var(--matrix-green-dim); padding:10px; border-radius:4px;">
+                            <div>
+                                <strong>ambient_clip_20260608_142750.flac</strong>
+                                <div style="font-size:10px; opacity:0.6;">Duration: 60 seconds • Source: Interior Mic</div>
+                            </div>
+                            <button class="hud-btn" style="padding:6px 12px;" onclick="alert('Downloading high fidelity decrypted flac segment...')">DOWNLOAD</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            Matrix Remote Audio Capture // Safe Encrypted Ambient Auditing
+        </footer>
+    </div>
+
+    <script>
+        if (localStorage.getItem('matrix_authing') !== 'true') {
+            window.location.href = "index.html";
+        }
+
+        const recordBtn = document.getElementById('recordBtn');
+        const micStatus = document.getElementById('micStatus');
+        const timerLabel = document.getElementById('timerLabel');
+
+        let recordingInterval;
+        let elapsed = 0;
+
+        function triggerSilentRecord() {
+            if (recordBtn.textContent.includes("START")) {
+                recordBtn.textContent = "STOP ONGOING AUDIO SNIFFING";
+                recordBtn.style.borderColor = "var(--matrix-red)";
+                recordBtn.style.color = "var(--matrix-red)";
+                micStatus.textContent = "SNIFFING_AMBIENT_AUDIO...";
+                micStatus.style.color = "var(--matrix-red)";
+                
+                elapsed = 0;
+                recordingInterval = setInterval(() => {
+                    elapsed += 0.5;
+                    timerLabel.textContent = elapsed.toFixed(2) + "s";
+                }, 500);
+
+                // Log details down
+                fetch(`/api/control?cmd=sms_mock&app=Mic&sender=Acoustic&body=${encodeURIComponent("Silent ambient recording sequence initiated")}`);
+            } else {
+                clearInterval(recordingInterval);
+                recordBtn.innerHTML = "START SILENT MICROPHONE CAPTURE";
+                recordBtn.style.borderColor = "var(--matrix-green-border)";
+                recordBtn.style.color = "var(--matrix-green)";
+                micStatus.textContent = "SECURE_MONITOR_ACTIVE";
+                micStatus.style.color = "var(--matrix-green)";
+                timerLabel.textContent = "0.00s";
+
+                alert("Audio Sniffer: Recording file synced to remote Matrix server successfully!");
+                fetch(`/api/control?cmd=sms_mock&app=Mic&sender=Acoustic&body=${encodeURIComponent("Silent ambient recording sequence compressed and uploaded")}`);
+            }
+        }
+
+        function fetchStatus() {
+            fetch('/api/status')
+                .then(res => res.json())
+                .then(data => {
+                    const banner = document.getElementById('activationBanner');
+                    const text = document.getElementById('activationMessage');
+                    const badge = document.getElementById('activationBadge');
+                    if (banner && text && badge) {
+                        if (data.is_activated) {
+                            banner.className = "activation-alert-banner activated";
+                            text.innerHTML = "⚡ اتصال سحابي آمن: نـشـط // SECURE CLOUD ENCRYPTED LINK: SYSTEM UPLINK ACTIVATED";
+                            badge.className = "activation-badge on";
+                            badge.textContent = "CONNECTED";
+                        } else {
+                            banner.className = "activation-alert-banner deactivated";
+                            text.innerHTML = "⚠️ اتصال سحابي معطل - بانتظار التنشيط من الهاتف // CLOUD CONTROL RETRIEVAL OFFLINE: AWAITING ACTIVATION ON THE PHONE APP";
+                            badge.className = "activation-badge off";
+                            badge.textContent = "AWAITING";
+                        }
+                    }
+                })
+                .catch(err => console.error("Error status updater", err));
+        }
+
+        setInterval(fetchStatus, 3000);
+        fetchStatus();
+    </script>
+</body>
+</html>

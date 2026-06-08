@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATRIX REMOTE LINK - DECRYPT ACCESS</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="matrix.js" defer></script>
+    <style>
+        .login-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 360px;
+            padding: 30px;
+            background: rgba(5, 5, 5, 0.95);
+            border: 2px solid var(--matrix-green);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.25);
+            border-radius: 12px;
+            text-align: center;
+            z-index: 100;
+        }
+        .login-header-logo {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--matrix-green);
+        }
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+        .error-msg {
+            color: var(--matrix-red);
+            font-size: 11px;
+            margin-top: -6px;
+            display: none;
+            text-shadow: 0 0 5px rgba(255, 51, 51, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-matrix"></canvas>
+
+    <div class="login-box">
+        <div class="login-header-logo">MATRIX_[R_L]</div>
+        <div style="font-size: 11px; margin-bottom: 24px; opacity: 0.8; text-transform: uppercase; letter-spacing: 2px;">
+            Secure Administration Hub
+        </div>
+
+        <form class="login-form" id="loginForm" onsubmit="handleLogin(event)">
+            <label style="font-size: 10px; text-transform: uppercase; opacity: 0.6;">Admin Identifier (Email)</label>
+            <input type="email" id="email" class="cyber-input" value="parent@email.com" placeholder="parent@email.com" required>
+
+            <label style="font-size: 10px; text-transform: uppercase; opacity: 0.6;">Encryption Key (Password)</label>
+            <input type="password" id="password" class="cyber-input" placeholder="••••••••" required>
+            <div id="errorBox" class="error-msg">ACCESS DENIED: INVALID QUANTUM ENCRYPTION SIG</div>
+
+            <button type="submit" class="hud-btn" style="margin-top: 10px; height: 44px; font-size: 13px;">
+                CONNECT_TO_NODE
+            </button>
+        </form>
+
+        <div style="font-size: 9px; margin-top: 24px; opacity: 0.4; text-transform: uppercase;">
+            Encrypted AES-256_GCM • Secure Session Link
+        </div>
+    </div>
+
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorBox = document.getElementById('errorBox');
+
+            // Hardcoded fast passwords check as indicated in prompt
+            if (email === "parent@email.com" && (password === "123456" || password === "matrix")) {
+                localStorage.setItem('matrix_authing', 'true');
+                window.location.href = "dashboard.html";
+            } else {
+                errorBox.style.display = "block";
+                setTimeout(() => {
+                    errorBox.style.display = "none";
+                }, 4000);
+            }
+        }
+    </script>
+</body>
+</html>
